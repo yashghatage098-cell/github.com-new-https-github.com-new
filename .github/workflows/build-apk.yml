@@ -17,17 +17,31 @@ jobs:
           distribution: 'temurin'
           java-version: 17
       - uses: android-actions/setup-android@v3
-      - name: Install dependencies
-        run: npm install
-      - name: Generate Android project
-        run: npx expo prebuild --platform android --no-install
+
+      - name: Create Clean Expo Project & Inject App
+        run: |
+          npx create-expo-app@latest clean-app --template blank --yes
+          cd clean-app
+          npx expo install react-native-webview
+          cp ../App.js ./App.js
+          node -e '
+            const fs = require("fs");
+            const appJson = JSON.parse(fs.readFileSync("app.json", "utf8"));
+            appJson.expo.name = "AURA P&L Diary";
+            appJson.expo.slug = "aura-pnl-diary";
+            appJson.expo.android = { package: "com.aura.pnldiary" };
+            fs.writeFileSync("app.json", JSON.stringify(appJson, null, 2));
+          '
+          npx expo prebuild --platform android --no-install
+
       - name: Build Debug APK
         run: |
-          cd android
+          cd clean-app/android
           chmod +x gradlew
           ./gradlew assembleDebug
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: AURA-PnL-Diary-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: clean-app/android/app/build/outputs/apk/debug/app-debug.apk
