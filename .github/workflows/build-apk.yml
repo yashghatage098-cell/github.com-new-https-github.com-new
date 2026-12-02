@@ -17,11 +17,12 @@ jobs:
           distribution: 'temurin'
           java-version: 17
 
-      - name: Create Clean Expo Project & Inject App
+      - name: Create Stable Expo 52 Project & Bundle JS
         run: |
-          npx create-expo-app@latest clean-app --template blank --yes
+          npm config set legacy-peer-deps true
+          npx create-expo-app@3.5.3 clean-app --template blank@sdk-52 --yes
           cd clean-app
-          npx expo install react-native-webview
+          npm install react-native-webview@13.12.2 --legacy-peer-deps
           cp ../App.js ./App.js
           node -e '
             const fs = require("fs");
