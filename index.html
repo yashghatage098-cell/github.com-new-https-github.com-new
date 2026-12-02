@@ -276,11 +276,11 @@
       var trades = getTrades();
       var total = 0, wins = 0, best = 0, worst = 0;
 
-      trades.forEach(function(t, i) {
+      trades.forEach(function(t) {
         total += t.pnl;
         if (t.pnl > 0) wins++;
-        if (i === 0 || t.pnl > best) best = t.pnl;
-        if (i === 0 || t.pnl < worst) worst = t.pnl;
+        if (t.pnl > best) best = t.pnl;
+        if (t.pnl < worst) worst = t.pnl;
       });
 
       var winRate = trades.length ? Math.round((wins / trades.length) * 100) : 0;
